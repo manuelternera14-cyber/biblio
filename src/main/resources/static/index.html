@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Gestión de Biblioteca</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="navbar">
+  <a class="navbar-brand" href="#" onclick="showPage('page-dashboard')">
+    <span class="logo-icon">📚</span>
+    <span>BiblioSystem</span>
+  </a>
+  <ul class="navbar-nav">
+    <li><a href="#" data-page="page-dashboard" onclick="showPage('page-dashboard')">🏠 <span>Inicio</span></a></li>
+    <li><a href="#" data-page="page-libros"    onclick="showPage('page-libros')">📗 <span>Libros</span></a></li>
+    <li><a href="#" data-page="page-revistas"  onclick="showPage('page-revistas')">📰 <span>Revistas</span></a></li>
+    <li><a href="#" data-page="page-dvds"      onclick="showPage('page-dvds')">🎬 <span>DVDs</span></a></li>
+    <li><a href="#" data-page="page-usuarios"  onclick="showPage('page-usuarios')">👤 <span>Usuarios</span></a></li>
+    <li><a href="#" data-page="page-prestamos" onclick="showPage('page-prestamos')">📋 <span>Préstamos</span></a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<div id="page-dashboard" class="page">
+  <div class="container">
+    <div class="hero">
+      <h1>📚 Sistema de Gestión de Biblioteca</h1>
+      <p>Administra libros, revistas, DVDs, usuarios y préstamos desde un solo lugar</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📗</div>
+        <div class="stat-info">
+          <h3 id="stat-libros">—</h3>
+          <p>Libros registrados</p>
+        </div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-icon">📰</div>
+        <div class="stat-info">
+          <h3 id="stat-revistas">—</h3>
+          <p>Revistas registradas</p>
+        </div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon">🎬</div>
+        <div class="stat-info">
+          <h3 id="stat-dvds">—</h3>
+          <p>DVDs registrados</p>
+        </div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">👤</div>
+        <div class="stat-info">
+          <h3 id="stat-usuarios">—</h3>
+          <p>Usuarios registrados</p>
+        </div>
+      </div>
+      <div class="stat-card cyan">
+        <div class="stat-icon">📋</div>
+        <div class="stat-info">
+          <h3 id="stat-prestamos">—</h3>
+          <p>Préstamos activos</p>
+        </div>
+      </div>
+      <div class="stat-card" style="border-left-color:#dc2626">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-info">
+          <h3 id="stat-vencidos">—</h3>
+          <p>Préstamos vencidos</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>📋 Últimos Préstamos</h3>
+        <button class="btn btn-primary btn-sm" onclick="showPage('page-prestamos')">Ver todos</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Usuario</th><th>Ítem</th><th>Devolución esperada</th><th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="dashboard-prestamos">
+            <tr><td colspan="5"><div class="empty-state"><p>Cargando...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ LIBROS ══════════════ -->
+<div id="page-libros" class="page">
+  <div class="container">
+    <div class="section-header">
+      <h2>📗 Libros</h2>
+      <div class="search-bar">
+        <input id="search-libro" type="text" placeholder="🔍 Buscar por título, autor o ISBN..." oninput="buscarLibro()" />
+        <button class="btn btn-primary" onclick="openLibroModal()">＋ Nuevo Libro</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Título</th><th>Autor</th><th>ISBN</th><th>Editorial</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="libros-tbody">
+            <tr><td colspan="7"><div class="empty-state"><p>Cargando...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ REVISTAS ══════════════ -->
+<div id="page-revistas" class="page">
+  <div class="container">
+    <div class="section-header">
+      <h2>📰 Revistas</h2>
+      <button class="btn btn-primary" onclick="openRevistaModal()">＋ Nueva Revista</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Título</th><th>Editorial</th><th>ISSN</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="revistas-tbody">
+            <tr><td colspan="6"><div class="empty-state"><p>Cargando...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DVDs ══════════════ -->
+<div id="page-dvds" class="page">
+  <div class="container">
+    <div class="section-header">
+      <h2>🎬 DVDs</h2>
+      <button class="btn btn-primary" onclick="openDvdModal()">＋ Nuevo DVD</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Título</th><th>Director</th><th>Duración</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="dvds-tbody">
+            <tr><td colspan="6"><div class="empty-state"><p>Cargando...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ USUARIOS ══════════════ -->
+<div id="page-usuarios" class="page">
+  <div class="container">
+    <div class="section-header">
+      <h2>👤 Usuarios</h2>
+      <div class="search-bar">
+        <input id="search-usuario" type="text" placeholder="🔍 Buscar por nombre, email o documento..." oninput="buscarUsuario()" />
+        <button class="btn btn-primary" onclick="openUsuarioModal()">＋ Nuevo Usuario</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Nombre</th><th>Email</th><th>Documento</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="usuarios-tbody">
+            <tr><td colspan="6"><div class="empty-state"><p>Cargando...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PRÉSTAMOS ══════════════ -->
+<div id="page-prestamos" class="page">
+  <div class="container">
+    <div class="section-header">
+      <h2>📋 Préstamos</h2>
+      <button class="btn btn-primary" onclick="openModal('modal-prestamo'); cargarSelectsPrestamo()">＋ Nuevo Préstamo</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Usuario</th><th>Ítem</th><th>Fecha préstamo</th><th>Devolución esperada</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="prestamos-tbody">
+            <tr><td colspan="7"><div class="empty-state"><p>Cargando...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL LIBRO ══════════════ -->
+<div id="modal-libro" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="libro-modal-title">Nuevo Libro</h3>
+      <button class="modal-close" onclick="closeModal('modal-libro')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="libro-form">
+        <input type="hidden" id="libro-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Título *</label>
+            <input id="libro-titulo" type="text" placeholder="Ej: Clean Code" required />
+          </div>
+          <div class="form-group">
+            <label>Código Catálogo *</label>
+            <input id="libro-codigoCatalogo" type="text" placeholder="Ej: LIB-001" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Autor *</label>
+          <input id="libro-autor" type="text" placeholder="Ej: Robert C. Martin" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Editorial *</label>
+            <input id="libro-editorial" type="text" placeholder="Ej: Prentice Hall" required />
+          </div>
+          <div class="form-group">
+            <label>Fecha de publicación *</label>
+            <input id="libro-fechaPublicacion" type="date" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Número de páginas</label>
+          <input id="libro-numeroPaginas" type="number" placeholder="Ej: 464" min="1" />
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-libro')">Cancelar</button>
+      <button class="btn btn-primary"   onclick="saveLibro()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL REVISTA ══════════════ -->
+<div id="modal-revista" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="revista-modal-title">Nueva Revista</h3>
+      <button class="modal-close" onclick="closeModal('modal-revista')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="revista-form">
+        <input type="hidden" id="revista-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Título *</label>
+            <input id="revista-titulo" type="text" required />
+          </div>
+          <div class="form-group">
+            <label>Código Catálogo *</label>
+            <input id="revista-codigoCatalogo" type="text" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Editorial *</label>
+            <input id="revista-editorial" type="text" required />
+          </div>
+          <div class="form-group">
+            <label>ISSN *</label>
+            <input id="revista-issn" type="text" placeholder="Ej: 0018-9235" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Número de edición</label>
+            <input id="revista-numeroEdicion" type="number" min="1" />
+          </div>
+          <div class="form-group">
+            <label>Fecha de publicación *</label>
+            <input id="revista-fechaPublicacion" type="date" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Temática</label>
+          <input id="revista-tematica" type="text" placeholder="Ej: Tecnología, Ciencia..." />
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-revista')">Cancelar</button>
+      <button class="btn btn-primary"   onclick="saveRevista()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL DVD ══════════════ -->
+<div id="modal-dvd" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="dvd-modal-title">Nuevo DVD</h3>
+      <button class="modal-close" onclick="closeModal('modal-dvd')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="dvd-form">
+        <input type="hidden" id="dvd-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Título *</label>
+            <input id="dvd-titulo" type="text" required />
+          </div>
+          <div class="form-group">
+            <label>Código Catálogo *</label>
+            <input id="dvd-codigoCatalogo" type="text" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Director *</label>
+            <input id="dvd-director" type="text" required />
+          </div>
+          <div class="form-group">
+            <label>Duración (minutos)</label>
+            <input id="dvd-duracionMinutos" type="number" min="1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Género</label>
+            <input id="dvd-genero" type="text" />
+          </div>
+          <div class="form-group">
+            <label>Idioma</label>
+            <input id="dvd-idioma" type="text" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Clasificación de edad</label>
+            <input id="dvd-clasificacion" type="text" placeholder="Ej: Todo público" />
+          </div>
+          <div class="form-group">
+            <label>Fecha de publicación *</label>
+            <input id="dvd-fechaPublicacion" type="date" required />
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-dvd')">Cancelar</button>
+      <button class="btn btn-primary"   onclick="saveDvd()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL USUARIO ══════════════ -->
+<div id="modal-usuario" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="usuario-modal-title">Nuevo Usuario</h3>
+      <button class="modal-close" onclick="closeModal('modal-usuario')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="usuario-form">
+        <input type="hidden" id="usuario-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre *</label>
+            <input id="usuario-nombre" type="text" required />
+          </div>
+          <div class="form-group">
+            <label>Apellido *</label>
+            <input id="usuario-apellido" type="text" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input id="usuario-email" type="email" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Número de documento *</label>
+            <input id="usuario-documento" type="text" required />
+          </div>
+          <div class="form-group">
+            <label>Teléfono</label>
+            <input id="usuario-telefono" type="text" />
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-usuario')">Cancelar</button>
+      <button class="btn btn-primary"   onclick="saveUsuario()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL PRÉSTAMO ══════════════ -->
+<div id="modal-prestamo" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Nuevo Préstamo</h3>
+      <button class="modal-close" onclick="closeModal('modal-prestamo')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Usuario *</label>
+        <select id="prestamo-usuario">
+          <option value="">Cargando usuarios...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Ítem disponible *</label>
+        <select id="prestamo-item">
+          <option value="">Cargando ítems...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Observaciones</label>
+        <textarea id="prestamo-obs" rows="2" placeholder="Opcional..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-prestamo')">Cancelar</button>
+      <button class="btn btn-primary"   onclick="savePrestamo()">📋 Registrar préstamo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TOAST ══════════════ -->
+<div id="toast-container"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
